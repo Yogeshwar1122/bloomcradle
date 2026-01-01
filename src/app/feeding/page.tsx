@@ -26,6 +26,12 @@ import {
 } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 const feedingFormSchema = z.object({
   time: z.string().nonempty('Time is required'),
@@ -37,18 +43,24 @@ const feedingFormSchema = z.object({
 type FeedingLog = z.infer<typeof feedingFormSchema> & { loggedAt: Date };
 
 const getMockLogs = (): FeedingLog[] => [
-    {
-      loggedAt: new Date(new Date().setHours(new Date().getHours() - 2)),
-      time: format(new Date(new Date().setHours(new Date().getHours() - 2)), 'HH:mm'),
-      type: 'breast_left',
-      duration: '15',
-    },
-    {
-      loggedAt: new Date(new Date().setHours(new Date().getHours() - 5)),
-      time: format(new Date(new Date().setHours(new Date().getHours() - 5)), 'HH:mm'),
-      type: 'formula',
-      amount: '120',
-    },
+  {
+    loggedAt: new Date(new Date().setHours(new Date().getHours() - 2)),
+    time: format(new Date(new Date().setHours(new Date().getHours() - 2)), 'HH:mm'),
+    type: 'breast_left',
+    duration: '15',
+  },
+  {
+    loggedAt: new Date(new Date().setHours(new Date().getHours() - 5)),
+    time: format(new Date(new Date().setHours(new Date().getHours() - 5)), 'HH:mm'),
+    type: 'formula',
+    amount: '120',
+  },
+  {
+    loggedAt: new Date(new Date().setDate(new Date().getDate() - 1)),
+    time: '18:00',
+    type: 'formula',
+    amount: '150',
+  },
 ];
 
 export default function FeedingPage() {
@@ -69,14 +81,16 @@ export default function FeedingPage() {
       duration: '',
     },
   });
-  
+
   useEffect(() => {
-    form.reset({
-      time: format(new Date(), 'HH:mm'),
-      type: 'breast_left',
-      amount: '',
-      duration: '',
-    });
+    if(isClient) {
+      form.reset({
+        time: format(new Date(), 'HH:mm'),
+        type: 'breast_left',
+        amount: '',
+        duration: '',
+      });
+    }
   }, [isClient, form]);
 
   const watchType = form.watch('type');
@@ -86,10 +100,17 @@ export default function FeedingPage() {
     form.reset({ time: format(new Date(), 'HH:mm'), type: 'breast_left', amount: '', duration: '' });
   }
 
-  const sortedLogs = useMemo(() => {
-    return [...logs].sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime());
+  const groupedLogs = useMemo(() => {
+    const sorted = [...logs].sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime());
+    return sorted.reduce((acc, log) => {
+      const dateKey = format(log.loggedAt, 'yyyy-MM-dd');
+      if (!acc[dateKey]) {
+        acc[dateKey] = [];
+      }
+      acc[dateKey].push(log);
+      return acc;
+    }, {} as Record<string, FeedingLog[]>);
   }, [logs]);
-
 
   if (!isClient) {
     return null;
@@ -188,34 +209,43 @@ export default function FeedingPage() {
             <CardDescription>A history of your baby's recent meals.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Amount/Duration</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedLogs.map((log, index) => (
-                  <TableRow key={index}>
-                    <TableCell>{log.time}</TableCell>
-                    <TableCell>
-                      {log.type === 'breast_left'
-                        ? 'Breast (L)'
-                        : log.type === 'breast_right'
-                        ? 'Breast (R)'
-                        : 'Formula'}
-                    </TableCell>
-                    <TableCell>
-                      {log.type === 'formula'
-                        ? `${log.amount} ml`
-                        : `${log.duration} min`}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+             <Accordion type="single" collapsible className="w-full" defaultValue={Object.keys(groupedLogs)[0]}>
+               {Object.entries(groupedLogs).map(([date, dayLogs]) => (
+                <AccordionItem value={date} key={date}>
+                  <AccordionTrigger>{format(new Date(date), 'PPP')}</AccordionTrigger>
+                  <AccordionContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Time</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead>Amount/Duration</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {dayLogs.map((log, index) => (
+                          <TableRow key={index}>
+                            <TableCell>{log.time}</TableCell>
+                            <TableCell>
+                              {log.type === 'breast_left'
+                                ? 'Breast (L)'
+                                : log.type === 'breast_right'
+                                ? 'Breast (R)'
+                                : 'Formula'}
+                            </TableCell>
+                            <TableCell>
+                              {log.type === 'formula'
+                                ? `${log.amount} ml`
+                                : `${log.duration} min`}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </CardContent>
         </Card>
       </div>
