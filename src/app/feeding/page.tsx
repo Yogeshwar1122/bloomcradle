@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -67,9 +67,14 @@ export default function FeedingPage() {
   const watchType = form.watch('type');
 
   function onSubmit(data: z.infer<typeof feedingFormSchema>) {
-    setLogs([{ ...data, loggedAt: new Date() }, ...logs].sort((a,b) => b.loggedAt.getTime() - a.loggedAt.getTime()));
+    setLogs(prevLogs => [...prevLogs, { ...data, loggedAt: new Date() }]);
     form.reset({ time: format(new Date(), 'HH:mm'), type: 'breast_left', amount: '', duration: '' });
   }
+
+  const sortedLogs = useMemo(() => {
+    return [...logs].sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime());
+  }, [logs]);
+
 
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-8">
@@ -173,7 +178,7 @@ export default function FeedingPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {logs.map((log, index) => (
+                {sortedLogs.map((log, index) => (
                   <TableRow key={index}>
                     <TableCell>{log.time}</TableCell>
                     <TableCell>
