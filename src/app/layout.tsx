@@ -13,7 +13,7 @@ import { UserNav } from '@/components/user-nav';
 
 
 export const metadata: Metadata = {
-  title: 'Bloom & Cradle',
+  title: 'NurturePath',
   description: 'A supportive companion for pregnancy and postnatal care.',
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({
                 <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
                   <Link href="/" className="flex items-center gap-2 font-semibold">
                     <LogoIcon className="h-8 w-8 text-primary" />
-                    <span className="">Bloom & Cradle</span>
+                    <span className="">NurturePath</span>
                   </Link>
                 </div>
                 <div className="flex-1">
@@ -87,14 +87,14 @@ export default function RootLayout({
                         className="flex items-center gap-2 text-lg font-semibold mb-4"
                       >
                         <LogoIcon className="h-8 w-8 text-primary" />
-                        <span>Bloom & Cradle</span>
+                        <span>NurturePath</span>
                       </Link>
                       <AppSidebarNav isMobile={true}/>
                     </nav>
                   </SheetContent>
                 </Sheet>
                 <div className="w-full flex-1">
-                   <h1 className="font-semibold text-xl md:hidden">Bloom & Cradle</h1>
+                   <h1 className="font-semibold text-xl md:hidden">NurturePath</h1>
                 </div>
                  <UserNav />
               </header>

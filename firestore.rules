@@ -1,5 +1,5 @@
 /**
- * This ruleset enforces a strict user-ownership model for the Bloom & Cradle
+ * This ruleset enforces a strict user-ownership model for the NurturePath
  * application. All user-specific data is private and can only be accessed by
  * the authenticated owner.
  *
