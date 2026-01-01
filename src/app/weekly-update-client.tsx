@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -53,8 +53,8 @@ export function WeeklyUpdateClient() {
       userPreferences: 'Provide a warm, reassuring, and detailed update about baby development and self-care tips.',
     },
   });
-  
-  const fetchUpdate = async (values: z.infer<typeof formSchema>) => {
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setUpdate(null);
     try {
@@ -67,22 +67,12 @@ export function WeeklyUpdateClient() {
       console.error(error);
       toast({
         title: 'Error',
-        description: 'Failed to generate weekly update. Please try again.',
+        description: 'Failed to generate weekly update. Please try again later.',
         variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
     }
-  };
-  
-  useEffect(() => {
-    // Fetch initial update on component mount
-    fetchUpdate(form.getValues());
-  }, []);
-
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    await fetchUpdate(values);
   }
 
   return (
@@ -173,7 +163,7 @@ export function WeeklyUpdateClient() {
           )}
           {!update && !isLoading && (
             <div className="text-center text-muted-foreground py-8">
-              <p>Your generated update will appear here.</p>
+              <p>Click "Generate Update" to get your personalized information.</p>
             </div>
           )}
         </CardContent>
