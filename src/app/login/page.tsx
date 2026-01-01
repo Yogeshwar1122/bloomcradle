@@ -36,7 +36,7 @@ const loginSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
-  const { user, isUserLoading, userError } = useUser();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof loginSchema>>({
@@ -55,17 +55,8 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  useEffect(() => {
-    if (userError) {
-      toast({
-        variant: "destructive",
-        title: "Authentication Error",
-        description: "Invalid email or password. Please try again.",
-      });
-    }
-  }, [userError, toast]);
-
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
+    if (!auth) return;
     initiateEmailSignIn(auth, values.email, values.password);
   };
   
