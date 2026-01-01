@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, HeartPulse, Home } from 'lucide-react';
+import { CalendarDays, HeartPulse, Home, Stethoscope } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BabyBottleIcon, DiaperIcon } from '@/components/icons';
 
@@ -12,6 +12,7 @@ const navItems = [
   { href: '/feeding', label: 'Feeding Tracker', icon: BabyBottleIcon },
   { href: '/diapers', label: 'Diaper Tracker', icon: DiaperIcon },
   { href: '/appointments', label: 'Appointments', icon: CalendarDays },
+  { href: '/doctor-finder', label: 'Doctor Finder', icon: Stethoscope },
 ];
 
 export function AppSidebarNav({ isMobile = false }: { isMobile?: boolean }) {
