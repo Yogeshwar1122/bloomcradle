@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "A gentle image of a mother holding her newborn baby.",
+      "imageUrl": "https://images.unsplash.com/photo-1510154221590-ff63e90a136f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb3RoZXIlMjBiYWJ5fGVufDB8fHx8MTc2NzE4ODE2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mother baby"
+    }
+  ]
 }
