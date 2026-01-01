@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -53,8 +53,8 @@ export function WeeklyUpdateClient() {
       userPreferences: 'Provide a warm, reassuring, and detailed update about baby development and self-care tips.',
     },
   });
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  
+  const fetchUpdate = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     setUpdate(null);
     try {
@@ -73,6 +73,16 @@ export function WeeklyUpdateClient() {
     } finally {
       setIsLoading(false);
     }
+  };
+  
+  useEffect(() => {
+    // Fetch initial update on component mount
+    fetchUpdate(form.getValues());
+  }, []);
+
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    await fetchUpdate(values);
   }
 
   return (
