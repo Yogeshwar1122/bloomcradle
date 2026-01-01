@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -36,23 +36,29 @@ const feedingFormSchema = z.object({
 
 type FeedingLog = z.infer<typeof feedingFormSchema> & { loggedAt: Date };
 
-const mockLogs: FeedingLog[] = [
-  {
-    loggedAt: new Date(new Date().setHours(new Date().getHours() - 2)),
-    time: format(new Date(new Date().setHours(new Date().getHours() - 2)), 'HH:mm'),
-    type: 'breast_left',
-    duration: '15',
-  },
-  {
-    loggedAt: new Date(new Date().setHours(new Date().getHours() - 5)),
-    time: format(new Date(new Date().setHours(new Date().getHours() - 5)), 'HH:mm'),
-    type: 'formula',
-    amount: '120',
-  },
+const getMockLogs = (): FeedingLog[] => [
+    {
+      loggedAt: new Date(new Date().setHours(new Date().getHours() - 2)),
+      time: format(new Date(new Date().setHours(new Date().getHours() - 2)), 'HH:mm'),
+      type: 'breast_left',
+      duration: '15',
+    },
+    {
+      loggedAt: new Date(new Date().setHours(new Date().getHours() - 5)),
+      time: format(new Date(new Date().setHours(new Date().getHours() - 5)), 'HH:mm'),
+      type: 'formula',
+      amount: '120',
+    },
 ];
 
 export default function FeedingPage() {
-  const [logs, setLogs] = useState<FeedingLog[]>(mockLogs);
+  const [logs, setLogs] = useState<FeedingLog[]>([]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setLogs(getMockLogs());
+    setIsClient(true);
+  }, []);
 
   const form = useForm<z.infer<typeof feedingFormSchema>>({
     resolver: zodResolver(feedingFormSchema),
@@ -63,6 +69,15 @@ export default function FeedingPage() {
       duration: '',
     },
   });
+  
+  useEffect(() => {
+    form.reset({
+      time: format(new Date(), 'HH:mm'),
+      type: 'breast_left',
+      amount: '',
+      duration: '',
+    });
+  }, [isClient, form]);
 
   const watchType = form.watch('type');
 
@@ -75,6 +90,10 @@ export default function FeedingPage() {
     return [...logs].sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime());
   }, [logs]);
 
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-8">
