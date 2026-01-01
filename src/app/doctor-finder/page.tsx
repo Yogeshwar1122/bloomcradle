@@ -48,22 +48,31 @@ const mockDoctors = [
 
 export default function DoctorFinderPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [locationTerm, setLocationTerm] = useState('');
   const [filteredDoctors, setFilteredDoctors] = useState(mockDoctors);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchTerm) {
-      setFilteredDoctors(mockDoctors);
-      return;
+    
+    let results = mockDoctors;
+
+    if (searchTerm) {
+      const lowercasedTerm = searchTerm.toLowerCase();
+      results = results.filter(
+        (doctor) =>
+          doctor.name.toLowerCase().includes(lowercasedTerm) ||
+          doctor.specialty.toLowerCase().includes(lowercasedTerm) ||
+          doctor.clinic.toLowerCase().includes(lowercasedTerm)
+      );
     }
-    const lowercasedTerm = searchTerm.toLowerCase();
-    const results = mockDoctors.filter(
-      (doctor) =>
-        doctor.name.toLowerCase().includes(lowercasedTerm) ||
-        doctor.specialty.toLowerCase().includes(lowercasedTerm) ||
-        doctor.clinic.toLowerCase().includes(lowercasedTerm) ||
-        doctor.address.toLowerCase().includes(lowercasedTerm)
-    );
+
+    if (locationTerm) {
+        const lowercasedLocation = locationTerm.toLowerCase();
+        results = results.filter((doctor) => 
+            doctor.address.toLowerCase().includes(lowercasedLocation)
+        );
+    }
+
     setFilteredDoctors(results);
   };
 
@@ -76,11 +85,18 @@ export default function DoctorFinderPage() {
       <div className="space-y-6">
         <Card>
           <CardContent className="pt-6">
-            <form onSubmit={handleSearch} className="flex gap-4">
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
               <Input
-                placeholder="Search by name, specialty, or location..."
+                placeholder="Search by name, specialty..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
+                className="flex-grow"
+              />
+              <Input
+                placeholder="City, State, or Country"
+                value={locationTerm}
+                onChange={(e) => setLocationTerm(e.target.value)}
+                className="flex-grow"
               />
               <Button type="submit" className="gap-2">
                 <Search className="h-4 w-4" />
