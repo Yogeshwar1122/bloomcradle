@@ -12,7 +12,6 @@ const navItems = [
   { href: '/feeding', label: 'Feeding Tracker', icon: BabyBottleIcon },
   { href: '/diapers', label: 'Diaper Tracker', icon: DiaperIcon },
   { href: '/appointments', label: 'Appointments', icon: CalendarDays },
-  { href: '/doctor-finder', label: 'Doctor Finder', icon: Stethoscope },
 ];
 
 export function AppSidebarNav({ isMobile = false }: { isMobile?: boolean }) {
