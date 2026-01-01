@@ -1,0 +1,193 @@
+/**
+ * This ruleset enforces a strict user-ownership model for the Bloom & Cradle
+ * application. All user-specific data is private and can only be accessed by
+ * the authenticated owner.
+ *
+ * Core Philosophy:
+ * A user has complete control over their own data, and no visibility into any
+ * other user's data. This provides a strong privacy and security guarantee for
+ * sensitive personal health information.
+ *
+ * Data Structure:
+ * All application data is hierarchically organized under the `/users/{userId}`
+ * path. Each user has their own document tree, containing their profile and
+ * various subcollections for different types of logs and updates. This path-based
+ * ownership makes security rules simple and highly performant.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is Disallowed: It is impossible for any user to list the
+ *   top-level `/users` collection, which prevents malicious actors from
+ *   discovering all users of the application.
+ * - Strict Path-Based Authorization: Access to any document is determined
+ *   solely by matching the authenticated user's ID (`request.auth.uid`) with
+ *   the `{userId}` wildcard in the document path.
+ * - Relational Integrity: On document creation, rules validate that internal
+ *   ID fields (like `userProfileId`) correctly match the user ID from the path,
+ *   preventing data from being associated with the wrong user. These linking
+ *   fields are immutable once created.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /******************************************************************************
+     * Helper Functions
+     *
+     * These functions abstract common logic to make the rules below more
+     * readable, maintainable, and less error-prone.
+     *****************************************************************************/
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the cornerstone of the user-ownership security model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Ensures an update or delete operation targets an existing document and
+     * is performed by the document owner.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * On create, validates that the UserProfile's internal 'id' field matches
+     * the document ID, ensuring path and data consistency.
+     */
+    function hasValidIdOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * On update, ensures the UserProfile's internal 'id' field is immutable.
+     */
+    function isIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * On create, validates that a subcollection document's 'userProfileId'
+     * correctly references the parent user, ensuring relational integrity.
+     */
+    function hasValidUserProfileIdOnCreate(userId) {
+      return request.resource.data.userProfileId == userId;
+    }
+
+    /**
+     * On update, ensures the 'userProfileId' (which links a subcollection
+     * document to its owner) is immutable.
+     */
+    function isUserProfileIdImmutable() {
+      return request.resource.data.userProfileId == resource.data.userProfileId;
+    }
+
+
+    /******************************************************************************
+     * User Profiles (/users/{userId})
+     *
+     * - A user can create their own profile document.
+     * - A user can read, update, and delete their own profile document.
+     * - No user can see or list any other user's profile.
+     *****************************************************************************/
+
+    /**
+     * @description Rules for a user's own profile document.
+     * @path /users/{userId}
+     * @allow (create) A new user (auth.uid: 'user_abc') can create their profile at `/users/user_abc`.
+     * @deny (list) A user (auth.uid: 'user_xyz') cannot list the top-level `/users` collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && hasValidIdOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isIdImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for a user's weekly pregnancy updates.
+       * @path /users/{userId}/weeklyUpdates/{weeklyUpdateId}
+       * @allow (create) User 'user_abc' can create a new weekly update in their own subcollection.
+       * @deny (list) User 'user_xyz' cannot list the weekly updates for 'user_abc'.
+       * @principle Enforces document ownership within a user's private data subcollections.
+       */
+      match /weeklyUpdates/{weeklyUpdateId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidUserProfileIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isUserProfileIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for a user's postnatal recovery logs.
+       * @path /users/{userId}/postnatalRecoveryLogs/{postnatalRecoveryLogId}
+       * @allow (get) User 'user_abc' can read their own recovery log.
+       * @deny (update) User 'user_xyz' cannot update a recovery log belonging to 'user_abc'.
+       * @principle Enforces document ownership within a user's private data subcollections.
+       */
+      match /postnatalRecoveryLogs/{postnatalRecoveryLogId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidUserProfileIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isUserProfileIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for a user's baby feeding logs.
+       * @path /users/{userId}/feedings/{feedingId}
+       * @allow (list) User 'user_abc' can list all of their own feeding logs.
+       * @deny (create) An unauthenticated user cannot create a feeding log.
+       * @principle Enforces document ownership within a user's private data subcollections.
+       */
+      match /feedings/{feedingId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidUserProfileIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isUserProfileIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for a user's baby diaper change logs.
+       * @path /users/{userId}/diaperChanges/{diaperChangeId}
+       * @allow (delete) User 'user_abc' can delete their own diaper change log.
+       * @deny (get) User 'user_xyz' cannot read a diaper change log belonging to 'user_abc'.
+       * @principle Enforces document ownership within a user's private data subcollections.
+       */
+      match /diaperChanges/{diaperChangeId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidUserProfileIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isUserProfileIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for a user's appointment reminders.
+       * @path /users/{userId}/appointmentReminders/{appointmentReminderId}
+       * @allow (update) User 'user_abc' can update their own appointment reminder.
+       * @deny (delete) User 'user_xyz' cannot delete an appointment reminder belonging to 'user_abc'.
+       * @principle Enforces document ownership within a user's private data subcollections.
+       */
+      match /appointmentReminders/{appointmentReminderId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidUserProfileIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isUserProfileIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

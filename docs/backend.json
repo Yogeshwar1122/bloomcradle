@@ -1,0 +1,349 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile within the Bloom & Cradle application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "User's date of birth.",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "WeeklyUpdate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WeeklyUpdate",
+      "type": "object",
+      "description": "Represents a weekly progress update for the user, tailored to their pregnancy stage.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the weekly update."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N WeeklyUpdate)"
+        },
+        "weekNumber": {
+          "type": "number",
+          "description": "The week number of the pregnancy."
+        },
+        "updateText": {
+          "type": "string",
+          "description": "The content of the weekly update."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the update was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "weekNumber",
+        "updateText",
+        "timestamp"
+      ]
+    },
+    "PostnatalRecoveryLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PostnatalRecoveryLog",
+      "type": "object",
+      "description": "Represents a log entry for the mother's postnatal recovery.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the recovery log entry."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N PostnatalRecoveryLog)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the recovery log entry.",
+          "format": "date"
+        },
+        "physicalState": {
+          "type": "string",
+          "description": "Description of the mother's physical state."
+        },
+        "emotionalState": {
+          "type": "string",
+          "description": "Description of the mother's emotional state."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the recovery."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "date",
+        "physicalState",
+        "emotionalState"
+      ]
+    },
+    "Feeding": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feeding",
+      "type": "object",
+      "description": "Represents a baby feeding event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the feeding event."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Feeding)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the feeding event.",
+          "format": "date-time"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of feeding (breast milk, formula, etc.)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of food consumed (e.g., in ounces or ml)."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "timestamp",
+        "type",
+        "amount"
+      ]
+    },
+    "DiaperChange": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DiaperChange",
+      "type": "object",
+      "description": "Represents a diaper change event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the diaper change event."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N DiaperChange)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the diaper change event.",
+          "format": "date-time"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of diaper change (wet, dirty, mixed)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes about the diaper change."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "timestamp",
+        "type"
+      ]
+    },
+    "AppointmentReminder": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AppointmentReminder",
+      "type": "object",
+      "description": "Represents a reminder for a prenatal or postnatal appointment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the appointment reminder."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N AppointmentReminder)"
+        },
+        "appointmentDateTime": {
+          "type": "string",
+          "description": "Date and time of the appointment.",
+          "format": "date-time"
+        },
+        "appointmentType": {
+          "type": "string",
+          "description": "Type of appointment (prenatal, postnatal, etc.)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the appointment."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "appointmentDateTime",
+        "appointmentType"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Collection for storing user profiles.  Each document represents a user. Top level user data based on uid.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/weeklyUpdates/{weeklyUpdateId}",
+        "definition": {
+          "entityName": "WeeklyUpdate",
+          "schema": {
+            "$ref": "#/backend/entities/WeeklyUpdate"
+          },
+          "description": "Collection for storing weekly progress updates for a user. Each document represents a single weekly update.  Path-based ownership, inherits auth from user id.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "weeklyUpdateId",
+              "description": "The unique identifier for the weekly update."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/postnatalRecoveryLogs/{postnatalRecoveryLogId}",
+        "definition": {
+          "entityName": "PostnatalRecoveryLog",
+          "schema": {
+            "$ref": "#/backend/entities/PostnatalRecoveryLog"
+          },
+          "description": "Collection for storing postnatal recovery logs for a user. Each document represents a single recovery log entry. Path-based ownership, inherits auth from user id.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "postnatalRecoveryLogId",
+              "description": "The unique identifier for the postnatal recovery log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/feedings/{feedingId}",
+        "definition": {
+          "entityName": "Feeding",
+          "schema": {
+            "$ref": "#/backend/entities/Feeding"
+          },
+          "description": "Collection for storing feeding events for a user's baby. Each document represents a single feeding event. Path-based ownership, inherits auth from user id.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "feedingId",
+              "description": "The unique identifier for the feeding event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/diaperChanges/{diaperChangeId}",
+        "definition": {
+          "entityName": "DiaperChange",
+          "schema": {
+            "$ref": "#/backend/entities/DiaperChange"
+          },
+          "description": "Collection for storing diaper change events for a user's baby. Each document represents a single diaper change event. Path-based ownership, inherits auth from user id.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "diaperChangeId",
+              "description": "The unique identifier for the diaper change event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/appointmentReminders/{appointmentReminderId}",
+        "definition": {
+          "entityName": "AppointmentReminder",
+          "schema": {
+            "$ref": "#/backend/entities/AppointmentReminder"
+          },
+          "description": "Collection for storing appointment reminders for a user. Each document represents a single appointment reminder. Path-based ownership, inherits auth from user id.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "appointmentReminderId",
+              "description": "The unique identifier for the appointment reminder."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure data security, scalability, and ease of debugging, aligning with the principles of Authorization Independence and Structural Segregation. User-owned data is stored under the `/users/{userId}` path, which provides a clear ownership model. All collections under a given user profile inherit authorization based on the user's ID, eliminating the need for complex rules. Each collection is dedicated to a specific data type (Weekly Updates, Postnatal Recovery Logs, Feedings, Diaper Changes, and Appointment Reminders), which supports the QAPs by enabling simple collection-level reads/writes. This approach avoids mixing data with different access needs, promoting a homogeneous security posture for each collection.\n\nThe chosen structure uses path-based ownership for all user-related data, ensuring that each user can only access their own data. This is enforced at the root level (`/users/{userId}`), and all subcollections inherit this access control. No custom claims or complex role-based access controls are needed, which simplifies the security rules and makes them more maintainable. By keeping the user profile separate and using the user ID in the paths of other collections, we ensure authorization independence without relying on `get()` calls in security rules."
+  }
+}
